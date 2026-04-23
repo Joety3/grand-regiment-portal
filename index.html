@@ -1,0 +1,62 @@
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+<script type="text/javascript">
+   (function(){
+      // Replace with your actual Public Key from EmailJS
+      emailjs.init("YOUR_PUBLIC_KEY");
+   })();
+
+    async function hash(string) {
+        const utf8 = new TextEncoder().encode(string);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', utf8);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function validateRegiment() {
+        const name = document.getElementById('userName').value;
+        const email = document.getElementById('userEmail').value;
+        const age = parseInt(document.getElementById('userAge').value);
+        const key = document.getElementById('passKey').value;
+        const status = document.getElementById('status');
+
+        if (age <= 14) {
+            status.style.color = "#ff4444";
+            status.innerText = "TERMINATED: Age requirement not met.";
+            return;
+        }
+
+        // The password is still "Regiment2026"
+        const secureHash = "e97664673646535560965e648f8d689626372d8e0e6456f91f3d360f7690184a";
+        const inputHash = await hash(key);
+
+        if (inputHash === secureHash) {
+            status.style.color = "#d4af37";
+            status.innerText = "SENDING INTEL TO COMMAND...";
+
+            // Prepare the data for the email
+            const templateParams = {
+                user_name: name,
+                user_email: email,
+                user_age: age
+            };
+
+            // Send the email via EmailJS
+            emailjs.send('YOUR_SERVICE_ID', 'YOUR_TEMPLATE_ID', templateParams)
+                .then(function(response) {
+                   status.style.color = "#00ff00";
+                   status.innerText = "SUCCESS. ENTRANCE GRANTED.";
+                   setTimeout(() => {
+                       window.location.href = "https://mail.google.com/chat/";
+                   }, 2000);
+                }, function(error) {
+                   status.style.color = "#ff4444";
+                   status.innerText = "COMMUNICATION ERROR. TRY AGAIN.";
+                   console.log('FAILED...', error);
+                });
+        } else {
+            status.style.color = "#ff4444";
+            status.innerText = "INVALID ACCESS KEY.";
+        }
+    }
+</script>
